@@ -35,7 +35,7 @@ export default {
     ])
   ),
   AS2$Publication : Descriptor.doc('AS2', 'Publication', 
-    { pk: ['pubid'], sync: true },
+    { pk: ['pubid'], nohash: true, sync: true },
     new Map<string, collection>([
       ['sujets',  { key: ['sujets'], list: true, mutable: true, class: 'Sujet' }],
       ['auteur',  { key: ['autid'], mutable: false, class: "Auteur" }]

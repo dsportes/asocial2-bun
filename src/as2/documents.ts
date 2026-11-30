@@ -128,6 +128,37 @@ export class AS2$Auteur extends $Document {
 }
 if (!exc) { nd++; exc = Registry.register(AS2$Auteur, d.AS2$Auteur) }
 
+export type PubObj = {
+  v: number, pubid: string; autid: string; sujets: string[]; resume: string; volume: number;
+}
+/********************************************************************************
+Publication:
+- Clés _identifiantes et de synchronisation_
+  - pk: [id]
+  - auteur: autid
+  - sujets: [sujets]
+- Index _de filtrage_
+  - volume: volume, entier
+*/
+export class AS2$Publication extends $Document {
+  static release = 0
+
+  pubid: string = '' // générée aléatoirement
+  sujets: string[] = [] // liste des sujets traités par la publication
+  autid: string = '' // ID de l'auteur
+  resume: string = '' // court de résumé de la publication
+  volume: number = 0 // volume total des fichiers attachés
+
+  static override async mutate (data: any) : Promise<any> {
+    return undefined // return newData
+  }
+
+  override async compile () { }
+
+}
+if (!exc) { nd++; exc = Registry.register(AS2$Publication, d.AS2$Publication) }
+
+
 export const AS2report = () : AppExc | undefined => {
   if (!exc)
     console.log(`AS2loading: ${nd} documents, ${nf} forms`)
