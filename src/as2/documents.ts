@@ -129,7 +129,7 @@ export class AS2$Auteur extends $Document {
 if (!exc) { nd++; exc = Registry.register(AS2$Auteur, d.AS2$Auteur) }
 
 export type PubObj = {
-  v: number, pubid: string; autid: string; sujets: string[]; resume: string; volume: number;
+  v?: number, pubid: string; autid: string; sujets: string[]; resume: string; volume: number;
 }
 /********************************************************************************
 Publication:

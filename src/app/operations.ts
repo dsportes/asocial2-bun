@@ -5,7 +5,7 @@ import { Registry } from '../src-fw/registry'
 import { $Credential } from '../src-fw/documents'
 import Log from '../src-fw/log'
 import { DocStatus } from '../src-fw/document'
-import { AS2$Auteur } from '../as2/documents'
+import { AS2$Auteur, AS2$Publication, type PubObj } from '../as2/documents'
 import { filter } from '../src-fw/DBabstract'
 
 export function loadingOA () {
@@ -147,3 +147,53 @@ class UpdateCredentialSusp extends Operation {
   }
 }
 Registry.registerOp(UpdateCredentialSusp)
+
+/* Création / mis à jour d'une publication */
+class SetPublication extends Operation {
+  _autpk: string = ''
+  // @ts-expect-error
+  _obj: PubObj
+  override init () {
+    super.init()
+    this._obj = this.objectValue('pubObj', true) as PubObj
+    this._autpk = Registry.getDescriptor('AS2', 'Auteur').pkValue(this._obj)
+  }
+  override async phase2 () {
+    this.requireAuth()
+    this.getCredRef('Auteur', this._autpk, false, true)
+    
+    let pub = await this.cache.getDoc('Publication', { pubid: this._obj?.pubid }) as AS2$Publication
+    if (!pub) { 
+      pub = await this.cache.putDoc('Publication', this._obj, true) as AS2$Publication
+    } else {
+      pub.resume = this._obj.resume
+      pub.sujets = this._obj.sujets
+      pub.volume = this._obj.volume
+      pub.autid = this._obj.autid
+      pub._status = DocStatus.UPD
+    }
+  }
+}
+Registry.registerOp(SetPublication)
+
+/* Suppression d'une publication */
+class DelPublication extends Operation {
+  _autpk: string = ''
+  _autid: string = ''
+  _pubid: string = ''
+  override init () {
+    super.init()
+    this._autid = this.stringValue('autid', true)
+    this._pubid = this.stringValue('pubid', true)
+    this._autpk = Registry.getDescriptor('AS2', 'Auteur').pkValue( { autid: this._autid })
+  }
+  override async phase2 () {
+    this.requireAuth()
+    this.getCredRef('Auteur', this._autpk, false, true)
+    
+    const pub = await this.cache.getDoc('Publication', { pubid: this._pubid }) as AS2$Publication
+    if (pub)
+      this.cache.delDoc('Publication', pub.myPk)
+  }
+}
+Registry.registerOp(DelPublication)
