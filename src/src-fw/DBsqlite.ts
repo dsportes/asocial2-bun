@@ -981,7 +981,7 @@ export class SQLiteConnexion extends DBabstract {
     
     let stmt = this.sql.query('SELECT * FROM ' + this.cluc(clazz) +
       ' WHERE ' + (adm ? '' :  'org = $org AND ') +
-      (isList ? ('instr(' + colName + ', @col) > 0') : (colName + ' = $col') ) +
+      (isList ? ('instr(' + colName + ', @col) > 0') : (colName + ' = $val') ) +
       (!incr ? ';' : ' AND v > $vs ;'))
     const docs = stmt.all({ $org: this.org, $vs: vs || 0, $val: val })
 
