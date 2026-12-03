@@ -3,6 +3,7 @@ import { encode } from '@msgpack/msgpack'
 
 import Log from './log'
 import { AppExc, DbConnector } from './base'
+import { type collection } from './descriptor'
 import { DBabstract, zombiLapse } from './DBabstract'
 import { MDopn, updType } from './DBabstract'
 import type { filter, expList, expListQ, 
@@ -956,8 +957,12 @@ export class SQLiteConnexion extends DBabstract {
     - la collection n'est PAS vide:
       - datas : liste des contenus des documents
       - v : version du document le plus récent de datas
+
+      Exemple: Publication, auteur, sh(zola) - auteur immuable
+        datas : collection des publication dont l'auteur (immuable) est Zola
+
   INCREMENTALE:
-    - collection inchangée: v: 0 (datas datasM dels sont absents)
+    - collection inchangée: v: 0 (datas moved deleted sont absents)
     - collection changée: v et 1 à 3 listes
       - v : version du changement le plus récent
       - datas :
@@ -968,12 +973,11 @@ export class SQLiteConnexion extends DBabstract {
       - deleted : couples des [pk, v] des documents supprimés 
         où v est leur dh de supression
 
-  Exemple: Article, auteurs, sh(zola), true
-    Collection des articles dont un des auteurs est Zola
-    - dans moved: les articles qui ont eu Zola un jour et ne l'ont plus Zola depuis vs
-    - dans deleted: pk de ceux supprimés à une dh > vs
+    Exemple: Publication, sujets, "social" - liste mutable
+    - dans moved: publications qui ont eu un sujet "social" un jour mais ne l'ont plus depuis vs
+    - dans deleted: pk des publications ayant eu un jour un sujet "social" mais supprimés à une dh > vs
   */
-  override async getColl(clazz: string, colName: string, val: string, isList: boolean, vs: number) 
+  override async getColl(clazz: string, colName: string, val: string, collection: collection, vs: number) 
     : Promise<$CollData> {
     const adm = clazz.startsWith('ADMIN$')
     const incr = vs > 0
@@ -981,7 +985,7 @@ export class SQLiteConnexion extends DBabstract {
     
     let stmt = this.sql.query('SELECT * FROM ' + this.cluc(clazz) +
       ' WHERE ' + (adm ? '' :  'org = $org AND ') +
-      (isList ? ('instr(' + colName + ', @col) > 0') : (colName + ' = $val') ) +
+      (collection.list ? ('instr(' + colName + ', @col) > 0') : (colName + ' = $val') ) +
       (!incr ? ';' : ' AND v > $vs ;'))
     const docs = stmt.all({ $org: this.org, $vs: vs || 0, $val: val })
 
@@ -995,10 +999,12 @@ export class SQLiteConnexion extends DBabstract {
     }
     if (!incr) return cd
 
-    // INCREMENTAL : recherche des moved
+    if (!collection.mutable) return cd
+
+    // INCREMENTAL : recherche des moved :deleted
     const ttl = Math.round(this.op.now / 60000)
     stmt = this.sql.query('SELECT pk, v FROM ' + this.cluc(clazz, colName) +
-      ' WHERE ' + (adm ? '' :  'org = $org AND ') + ' col = $col AND v > $vs AND ttl > $ttl;')
+      ' WHERE ' + (adm ? '' :  'org = $org AND ') + ' col = $val AND v > $vs AND ttl > $ttl;')
     // rowq des supprimés et/ou retirés de la collection 
     const rowqs = stmt.all({ $org: this.org, $vs: vs, $val: val, $ttl: ttl })
     // Pour ne garder par Article quitté que le départ le plus récent

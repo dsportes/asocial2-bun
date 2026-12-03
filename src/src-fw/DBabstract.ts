@@ -1,5 +1,6 @@
 
-import { DbConnector, DbConnexion } from './base'
+import { DbConnexion } from './base'
+import { type collection } from './descriptor'
 import type { AbstractOperation } from './types'
 
 /* Interface des services d'accès génériques à la DB */
@@ -329,7 +330,7 @@ export abstract class DBabstract extends DbConnexion {
   - Certains d'entre eux peuvent ne plus appartenir à la collection 
   (à vérifier en session) ou être zombi.
   */
-  async getColl(clazz: string, colName: string, col: string, isList: boolean, vs: number) 
+  async getColl(clazz: string, colName: string, col: string, collection: collection, vs: number) 
     : Promise<$CollData | null> { return null }
 
   /* Sélectionne les documents et les transmet à la fonction de traitement

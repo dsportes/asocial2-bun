@@ -5,7 +5,7 @@ import type { MDEventS } from './masterdir'
 import { AppExc } from './base'
 import { MDandSafe } from './mdandsafe'
 import { Registry } from './registry'
-import { Descriptor } from './descriptor'
+import { Descriptor, type collection } from './descriptor'
 import { ADMIN$Status, $Subs,  $Credential, 
   $Form, $CredTempl, $CredChecker } from './documents'
 import type { $SubsObj, $Cred, $FormObj} from './documents'
@@ -490,11 +490,12 @@ export class FW$Sync extends Operation {
   async sync2 (def: string, v: number, docCl: string, colName: string, val: string) : Promise<void> {
     const dd = Registry.getDescriptor(this.svc, docCl)
     if (dd.colls) {
-      const x = dd.colls.get(colName)
-      if (x) {
-        if (!this.checker.check2(x.class, val)) this.syncs[def] = { v: -1 }
+      // @ts-expect-error
+      const collection: collection = dd.colls.get(colName)
+      if (collection) {
+        if (!this.checker.check2(collection.class, val)) this.syncs[def] = { v: -1 }
         else {
-          const vdatas = !this.db ? null : await this.db.getColl(dd.dbName, colName, val, x.list || false, v)
+          const vdatas = !this.db ? null : await this.db.getColl(dd.dbName, colName, val, collection, v)
           this.syncs[def] = vdatas
         }
       }
