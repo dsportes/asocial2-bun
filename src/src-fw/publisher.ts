@@ -171,6 +171,7 @@ export class Publisher implements AbstractOperation {
       try {
         const message = await this.buildMessage(notif, sessionId)
         const buf = Publisher.objToB64(message)
+        // console.log(buf)
         // @ts-expect-error
         await webpush.sendNotification(notif.sub, buf, { TTL: 0 })
         /*

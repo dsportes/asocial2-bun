@@ -738,7 +738,7 @@ export class Cache {
   - sinon son status est à DEL.
   */
   delDoc (docCl: string, pk: string) {
-    const k = docCl + '/' + pk
+    const k = this.op.svc + '/' + docCl + '/' + pk
     let ci = this.docs.get(k)
     if (ci) {
       if (ci.status === DocStatus.NEW) this.docs.delete(k)
