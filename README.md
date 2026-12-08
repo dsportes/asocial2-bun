@@ -17,3 +17,6 @@ Lancer le debug "Attach Bun".
 L'arrivée du web-push côté application est une ligne de log.
 
 L'objet correspondant peut être lu dans my-register-sw autour de la ligne 70.
+
+# Banche B1-20261208
+Créée avant révision de la gestion des périmètres (et credChecker)
