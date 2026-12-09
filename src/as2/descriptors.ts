@@ -45,7 +45,7 @@ export default {
     ])
   ),
   AS2$Redaction : Descriptor.doc('AS2', 'Redaction', { virtual: true }),
-  AS2$Codir : Descriptor.doc('AS2', 'Codir', { virtual: true }),
+  AS2$Codir : Descriptor.doc('AS2', 'CoDir', { virtual: true }),
 
   AS2$SubsGenerator  : Descriptor.doc('AS2', 'SubsGenerator', { }),
 
