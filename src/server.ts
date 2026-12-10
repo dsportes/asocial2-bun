@@ -192,7 +192,7 @@ const doOp = async (body: Uint8Array, baseUrl: string) : Promise<Response> => {
 
     await op.run()
 
-    if (config.debugLevel === 2)
+    if (config.debugLevel >= 2)
       Log.info(opName + ' finished')
 
     return new Response(encode(op.result || {}), { status: 200 })

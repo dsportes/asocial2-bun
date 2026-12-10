@@ -1,3 +1,5 @@
+import { decode } from '@msgpack/msgpack'
+
 import config from '../config'
 import Log from './log'
 import { Operation } from './operation'
@@ -482,6 +484,7 @@ export class FW$Sync extends Operation {
     else {
       let incr = v > 0
       const row = !this.db ? null : await this.db.oneRow(dd.dbName, pk, v)
+      // const obj = row && row.data ? decode(row.data) : {}
       this.syncs[def] =  row ? { incr, v: row.v, data: row.data } 
         : { incr, v: 0, data: [] }
     }
